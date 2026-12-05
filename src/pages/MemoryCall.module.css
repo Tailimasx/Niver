@@ -1,0 +1,25 @@
+.chamada { animation: surge 0.5s ease both; }
+.chamada h2 { margin: 0; font-size: 1.9rem; text-wrap: balance; }
+.chip { padding: 0.45rem 1rem; border-radius: 999px; background: var(--mostarda); color: var(--tinta); font-weight: 800; }
+.polaroides { display: flex; justify-content: center; margin: 0.75rem 0; }
+.polaroides img {
+  width: 130px;
+  height: 154px;
+  object-fit: cover;
+  padding: 8px 8px 30px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+  transform: rotate(-9deg);
+}
+.polaroides img + img { margin-left: -22px; transform: rotate(7deg); }
+@keyframes surge { from { opacity: 0; transform: translateY(14px); } }
+
+/* telas baixas: tudo precisa caber acima da navegação */
+@media (max-height: 700px) {
+  .chamada { gap: 0.5rem; justify-content: flex-start; }
+  .chamada.chamada { padding-top: 0.75rem; }
+  .chamada h2 { font-size: 1.55rem; }
+  .polaroides { margin: 0.25rem 0; }
+  .polaroides img { width: 96px; height: 112px; padding: 6px 6px 20px; }
+}

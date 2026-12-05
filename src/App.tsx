@@ -1,7 +1,11 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import GuestArea from './components/GuestArea';
 import Home from './pages/Home';
 import Identify from './pages/Identify';
+import Invite from './pages/Invite';
 import Return from './pages/Return';
+import Rules from './pages/Rules';
+import Soon from './pages/Soon';
 
 export default function App() {
   return (
@@ -9,7 +13,12 @@ export default function App() {
       <Route path="/" element={<Home />} />
       <Route path="/entrar" element={<Identify />} />
       <Route path="/voltar" element={<Return />} />
-      <Route path="/convite" element={<main className="tela verde centro" data-testid="pagina-convite"><h1>O convite chega já já</h1></main>} />
+      <Route element={<GuestArea />}>
+        <Route path="/convite" element={<Invite />} />
+        <Route path="/regras" element={<Rules />} />
+        <Route path="/fotos" element={<Soon />} />
+        <Route path="/enviar" element={<Soon />} />
+      </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

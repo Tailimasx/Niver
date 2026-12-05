@@ -1,0 +1,10 @@
+.contagem {
+  width: fit-content;
+  margin: 0 auto 0.75rem;
+  padding: 0.3rem 1.2rem;
+  border-radius: 999px;
+  background: var(--mostarda);
+  color: var(--tinta);
+  font-family: Chewy, cursive;
+  font-size: 1.2rem;
+}

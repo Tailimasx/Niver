@@ -12,9 +12,12 @@ vi.mock('../src/lib/api', async (original) => ({
   checkKey: vi.fn(),
   register: vi.fn(),
   claimReturn: vi.fn(),
+  getEvent: vi.fn(),
+  getMyRsvp: vi.fn(),
 }));
 
 const LINK = 'https://exemplo.test/voltar#t=segredo';
+const BIA = { id: '1', name: 'Bia', avatar: 5, isAdmin: false };
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -22,6 +25,8 @@ beforeEach(() => {
   vi.mocked(api.getMe).mockResolvedValue(null);
   vi.mocked(api.checkKey).mockResolvedValue(true);
   vi.mocked(api.register).mockResolvedValue({ returnLink: LINK });
+  vi.mocked(api.getEvent).mockResolvedValue({ infoLines: [], allowed: [], forbidden: [] });
+  vi.mocked(api.getMyRsvp).mockResolvedValue(null);
 });
 afterEach(cleanup);
 
@@ -62,7 +67,7 @@ describe('página inicial', () => {
   });
 
   test('quem já tem sessão vai direto para o convite', async () => {
-    vi.mocked(api.getMe).mockResolvedValue({ id: '1', name: 'Bia', avatar: 5, isAdmin: false });
+    vi.mocked(api.getMe).mockResolvedValue(BIA);
     open('/');
     expect(await screen.findByTestId('pagina-convite')).toBeTruthy();
   });
@@ -136,6 +141,7 @@ describe('identificação', () => {
     expect(await navigator.clipboard.readText()).toBe(LINK);
     expect(await screen.findByRole('button', { name: 'Link copiado!' })).toBeTruthy();
 
+    vi.mocked(api.getMe).mockResolvedValue(BIA);
     await user.click(screen.getByRole('link', { name: 'Ver o convite' }));
     expect(await screen.findByTestId('pagina-convite')).toBeTruthy();
   });
@@ -150,6 +156,7 @@ describe('identificação', () => {
 describe('link de volta', () => {
   test('recupera o perfil e abre o convite', async () => {
     vi.mocked(api.claimReturn).mockResolvedValue();
+    vi.mocked(api.getMe).mockResolvedValue(BIA);
     open('/voltar#t=segredo');
     expect(await screen.findByTestId('pagina-convite')).toBeTruthy();
     expect(api.claimReturn).toHaveBeenCalledWith('segredo');

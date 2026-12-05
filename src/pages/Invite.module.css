@@ -1,0 +1,37 @@
+.convite { display: grid; gap: 2.5rem; align-content: start; }
+.convite.convite { padding-inline: 0.75rem; }
+.cartaz { position: relative; width: 100%; max-width: 420px; margin: 0 auto; }
+/* o topo da foto desce um pouco para o arco ficar em cima, invadindo só o céu */
+.moldura { padding-top: 15.5%; }
+.moldura img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 50% 50% 26px 26px / 34% 34% 26px 26px;
+}
+/* no fluxo normal: cresce com o texto e só apoia a borda de cima no gramado */
+.quadro {
+  position: relative;
+  margin: -7% 10px 0;
+  padding: 0.9rem 1rem;
+  border-radius: 22px;
+  background: rgba(255, 243, 228, 0.82);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  color: var(--tinta);
+  text-align: center;
+}
+.quadro p { margin: 0; font-weight: 800; font-size: 1rem; line-height: 1.45; }
+.quadro p + p { margin-top: 0.45rem; color: var(--cereja); font-size: 0.85rem; }
+
+@media (min-width: 900px) {
+  .convite.convite {
+    max-width: 1060px;
+    grid-template-columns: 420px minmax(0, 420px);
+    justify-content: center;
+    align-content: center;
+    align-items: center;
+    gap: 5rem;
+  }
+}

@@ -1,0 +1,11 @@
+.arco { position: absolute; z-index: 1; inset: 0 0 auto; margin: 0; line-height: 0; pointer-events: none; }
+.arco svg { display: block; width: 100%; height: auto; overflow: visible; }
+.arco text {
+  font-family: Chewy, cursive;
+  font-size: 27px;
+  fill: var(--creme);
+  stroke: var(--cereja);
+  stroke-width: 7px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}

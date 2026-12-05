@@ -1,0 +1,17 @@
+.marque { text-align: center; }
+.marque fieldset { display: grid; gap: 0.75rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.marque legend { width: 100%; margin-bottom: 0.9rem; font-family: Chewy, cursive; font-size: 2rem; }
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1.05rem 1rem;
+  border-radius: 22px;
+  background: var(--creme);
+  color: var(--tinta);
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+.opcao input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--cereja); }
+.opcao:has(input:checked) { background: var(--mostarda); }

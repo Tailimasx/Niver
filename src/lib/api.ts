@@ -82,3 +82,25 @@ export function claimReturn(token: string): Promise<void> {
     await unwrap(db.rpc('claim_return_token', { p_token: token }));
   });
 }
+
+export type EventContent = { infoLines: string[]; allowed: string[]; forbidden: string[] };
+export type Choice = 'sim' | 'talvez' | 'nao';
+
+export function getEvent(): Promise<EventContent> {
+  return call((db) => unwrap<EventContent>(db.rpc('get_event')));
+}
+
+export function getMyRsvp(): Promise<Choice | null> {
+  return call(async (db) => {
+    // a administradora enxerga todas as respostas, por isso o filtro é obrigatório
+    const id = await unwrap<string>(db.rpc('current_guest_id'));
+    const row = await unwrap<{ choice: Choice } | null>(db.from('rsvps').select('choice').eq('guest_id', id).maybeSingle());
+    return row?.choice ?? null;
+  });
+}
+
+export function setRsvp(choice: Choice): Promise<void> {
+  return call(async (db) => {
+    await unwrap(db.rpc('set_rsvp', { p_choice: choice }));
+  });
+}

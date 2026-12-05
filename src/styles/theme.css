@@ -95,3 +95,6 @@ form .botao { justify-self: center; }
 .miudo { margin: 0; font-size: 0.8rem; opacity: 0.85; }
 
 :focus-visible { outline: 3px solid var(--mostarda); outline-offset: 3px; }
+
+/* espaço para a navegação inferior não cobrir o fim da página */
+.tela.com-nav { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
