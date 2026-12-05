@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { ApiError, call, unwrap, type Choice } from './api';
+import { ApiError, call, deletePhoto, listPhotos, unwrap, type Category, type Choice } from './api';
 
 /** O que falta para o painel abrir. Quem decide o acesso de verdade é o banco. */
 export type AdminStatus = 'login' | 'enroll' | 'code' | 'admin';
@@ -116,4 +116,55 @@ export function newInviteLink(): Promise<string> {
     await unwrap(db.rpc('admin_set_invite_key', { p_key: key }));
     return `${location.origin}/#k=${key}`;
   });
+}
+
+export type Stats = { photos: number; reactions: number; bytes: number };
+
+export function updatePhoto(id: string, changes: { caption: string; category: Category }): Promise<void> {
+  return call(async (db) => {
+    await unwrap(db.from('photos').update({ caption: changes.caption.trim() || null, category: changes.category }).eq('id', id));
+  });
+}
+
+/** A permissão para apagar fotos alheias é dada pelo banco. */
+export const adminDeletePhoto = deletePhoto;
+
+export function getStats(): Promise<Stats> {
+  return call(async (db) => {
+    const total = async (table: string) => {
+      const { count, error } = await db.from(table).select('*', { count: 'exact', head: true });
+      if (error) throw error;
+      return count ?? 0;
+    };
+    const files = db.storage.from('photos');
+    const list = (folder: string) => unwrap<{ name: string; metadata?: { size?: number } }[]>(files.list(folder, { limit: 1000 }));
+    const [photos, reactions, folders] = await Promise.all([total('photos'), total('reactions'), list('')]);
+    const contents = await Promise.all(folders.map((f) => list(f.name)));
+    const bytes = contents.flat().reduce((sum, file) => sum + (file.metadata?.size ?? 0), 0);
+    return { photos, reactions, bytes };
+  });
+}
+
+// célula sempre entre aspas; o apóstrofo impede que um texto vire fórmula na planilha
+const cell = (text: string) => `"${(/^[=+\-@\t\r]/.test(text) ? `'${text}` : text).replace(/"/g, '""')}"`;
+const fileSafe = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'foto';
+
+export async function downloadZip(onProgress: (done: number, total: number) => void): Promise<Blob> {
+  const photos = (await listPhotos('todas')).reverse();
+  const { default: JSZip } = await import('jszip');
+  const zip = new JSZip();
+  const lines = ['arquivo;autor;legenda;categoria'];
+  onProgress(0, photos.length);
+  for (const [i, photo] of photos.entries()) {
+    const response = await fetch(photo.url).catch(() => null);
+    if (!response?.ok) throw new ApiError('Não consegui baixar todas as fotos. Confira sua internet e tente de novo.');
+    const extension = /\.(webp|jpg)(\?|$)/.exec(photo.url)?.[1] ?? 'jpg';
+    const name = `${String(i + 1).padStart(3, '0')}-${fileSafe(photo.author.name)}.${extension}`;
+    zip.file(name, await response.arrayBuffer());
+    lines.push([name, photo.author.name, photo.caption, photo.category === 'antes' ? 'Antes do evento' : 'Dia do evento'].map(cell).join(';'));
+    onProgress(i + 1, photos.length);
+  }
+  // o marcador no começo faz o Excel ler os acentos
+  zip.file('lista.csv', `﻿${lines.join('\r\n')}\r\n`);
+  return zip.generateAsync({ type: 'blob' });
 }

@@ -7,11 +7,11 @@
 .painel.painel { max-width: 760px; }
 .painel > * + * { margin-top: 1rem; }
 .topo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
-.painel .topo h1 { flex: 1; margin: 0; font-size: 1.7rem; }
+.painel .topo h1 { flex: 1; margin: 0; font-size: 1.4rem; white-space: nowrap; }
 .topo a { color: var(--cereja); font-weight: 800; }
 .totais { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 0.6rem; padding: 0; list-style: none; }
 .totais li { padding: 0.6rem; border: 2px solid #f0dfcf; border-radius: 18px; background: #fff; text-align: center; font-size: 0.85rem; }
-.totais b { display: block; color: var(--cereja); font: 400 2rem Chewy, cursive; }
+.totais b { display: block; color: var(--cereja); font: 400 1.5rem Chewy, cursive; white-space: nowrap; }
 .caixa { padding: 1rem; border: 2px solid var(--mostarda); border-radius: 18px; background: #fff8ef; }
 .caixa > * { margin: 0 0 0.6rem; }
 .lista { display: grid; gap: 0.7rem; padding: 0; list-style: none; }
@@ -26,3 +26,14 @@
 .acoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .acao { padding: 0 1rem; border: 2px solid var(--verde); border-radius: 999px; background: transparent; color: var(--verde); font: 800 0.85rem Nunito, sans-serif; }
 .acao.perigo { border-color: var(--cereja); color: var(--cereja); }
+
+/* espaço entre os blocos de cada aba */
+.painel ul, .painel > button { margin-top: 1rem; }
+.abas { display: flex; gap: 0.3rem; padding: 0.3rem; border-radius: 999px; background: #f0dfcf; }
+.abas button { flex: 1; background: transparent; color: var(--verde); }
+.abas button[aria-selected='true'] { background: var(--verde); color: var(--creme); }
+.lista .miniatura { width: 52px; height: 52px; object-fit: cover; border-radius: 12px; }
+.edicao { grid-column: 1 / -1; gap: 0.6rem; }
+.edicao select { width: 100%; min-height: var(--toque); padding: 0 0.8rem; border: 1.5px solid #e8d6c6; border-radius: 16px; background: #fff; color: var(--tinta); font: 500 1rem Nunito, sans-serif; }
+.edicao .acoes { align-items: center; }
+.painel .topo .avatar { width: 48px; height: 48px; }

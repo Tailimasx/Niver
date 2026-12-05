@@ -20,7 +20,7 @@ export default function Identify() {
   const busy = useRef(false);
 
   if (done && avatar !== null) return <ReturnLink name={name.trim()} avatar={avatar} link={done} />;
-  if (entry.status === 'carregando') return <Loading />;
+  if (entry.status === 'carregando' || entry.status === 'dentro') return <Loading />;
   if (entry.status === 'sem-link') return <NeedLink />;
   if (entry.status === 'erro') return <Trouble message={entry.message} onRetry={retry} />;
   const { key } = entry;

@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Loading, Trouble } from '../../components/Notices';
-import { listGuests, newInviteLink, newReturnLink, removeGuest, setBlocked, signOut, type AdminGuest } from '../../lib/adminApi';
+import { listGuests, newInviteLink, newReturnLink, removeGuest, setBlocked, type AdminGuest } from '../../lib/adminApi';
 import { avatarUrl } from '../../lib/avatars';
 import { useLoad } from '../../lib/useLoad';
 import styles from './Admin.module.css';
@@ -9,7 +8,7 @@ import LinkBox from './LinkBox';
 
 const ANSWER = { sim: 'Confirmou', talvez: 'Vai pensar', nao: 'Não vai' } as const;
 
-export default function Guests({ onSignOut }: { onSignOut: () => void }) {
+export default function Guests() {
   const { data, error, retry, reload } = useLoad<AdminGuest[]>(listGuests);
   const [link, setLink] = useState<{ title: string; url: string }>();
   const [problem, setProblem] = useState('');
@@ -41,14 +40,7 @@ export default function Guests({ onSignOut }: { onSignOut: () => void }) {
   ] as const;
 
   return (
-    <main className={`tela clara ${styles.painel}`}>
-      <header className={styles.topo}>
-        <img className={styles.avatar} src="/img/avatar-0.webp" alt="" width={64} height={64} />
-        <h1>Meu painel</h1>
-        <Link to="/convite">Ver o site</Link>
-        <button type="button" className={styles.acao} onClick={() => act(null, async () => { await signOut(); onSignOut(); })}>Sair</button>
-      </header>
-
+    <>
       <ul className={styles.totais} aria-label="Totais">
         {totals.map(([n, label]) => <li key={label}><b>{n}</b>{label}</li>)}
       </ul>
@@ -99,6 +91,6 @@ export default function Guests({ onSignOut }: { onSignOut: () => void }) {
           </li>
         ))}
       </ul>
-    </main>
+    </>
   );
 }

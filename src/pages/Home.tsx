@@ -1,11 +1,14 @@
 import { Link } from 'react-router-dom';
 import { Loading, NeedLink, Trouble } from '../components/Notices';
+import { getPhase } from '../lib/phase';
 import { useEntry } from '../lib/useEntry';
+import After from './After';
 import styles from './Home.module.css';
 
 export default function Home() {
-  const { entry, retry } = useEntry();
+  const { entry, retry } = useEntry(getPhase(new Date()) === 'depois');
   if (entry.status === 'carregando') return <Loading />;
+  if (entry.status === 'dentro') return <After />;
   if (entry.status === 'sem-link') return <NeedLink />;
   if (entry.status === 'erro') return <Trouble message={entry.message} onRetry={retry} />;
 

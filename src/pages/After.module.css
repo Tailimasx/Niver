@@ -1,0 +1,6 @@
+.foto { width: min(230px, 60vw); height: auto; max-height: 28dvh; object-fit: cover; background: #fff; border: 5px solid var(--creme); border-radius: 32px; }
+.opcao { display: block; width: 100%; padding: 0.9rem 1rem; border-radius: var(--raio); text-decoration: none; }
+.opcao b { display: block; font: 400 1.35rem/1.15 Chewy, cursive; text-wrap: balance; }
+.opcao small { font-size: 0.8rem; }
+.tudo { background: var(--creme); color: var(--cereja); }
+.feriado { border: 2px solid var(--mostarda); background: var(--verde) var(--grao); color: var(--creme); }

@@ -6,6 +6,7 @@ import { Reactions } from '../components/Reactions';
 import { deletePhoto, listPhotos, setReaction, type Category, type Guest, type Photo } from '../lib/api';
 import { avatarUrl } from '../lib/avatars';
 import { getPhase } from '../lib/phase';
+import { shuffleForVisit } from '../lib/shuffle';
 import { useLoad } from '../lib/useLoad';
 import styles from './Gallery.module.css';
 
@@ -35,7 +36,7 @@ export default function Gallery() {
 }
 
 function PhotoSet({ view }: { view: View }) {
-  const load = useCallback(() => listPhotos(view), [view]);
+  const load = useCallback(() => listPhotos(view).then((list) => (view === 'todas' ? shuffleForVisit(list) : list)), [view]);
   const { data, error, retry } = useLoad<Photo[]>(load);
   if (error) return <Trouble message={error} onRetry={retry} />;
   if (!data) return <p role="status" className={styles.aviso}>Carregando as fotos...</p>;

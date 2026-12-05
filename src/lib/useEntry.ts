@@ -6,11 +6,12 @@ import { clearKey, fromHash, readKey, saveKey } from './inviteKey';
 type Entry =
   | { status: 'carregando' }
   | { status: 'sem-link' }
+  | { status: 'dentro' }
   | { status: 'liberado'; key: string }
   | { status: 'erro'; message: string };
 
 /** Porta de entrada: quem já tem sessão vai ao convite; os demais precisam da chave do grupo. */
-export function useEntry() {
+export function useEntry(stayWhenInside = false) {
   const { hash } = useLocation();
   const navigate = useNavigate();
   const [entry, setEntry] = useState<Entry>({ status: 'carregando' });
@@ -25,8 +26,8 @@ export function useEntry() {
       return;
     }
     let active = true;
-    (async (): Promise<Entry | 'dentro'> => {
-      if (await getMe()) return 'dentro';
+    (async (): Promise<Entry> => {
+      if (await getMe()) return { status: 'dentro' };
       const key = readKey();
       if (key && (await checkKey(key))) return { status: 'liberado', key };
       clearKey();
@@ -34,13 +35,13 @@ export function useEntry() {
     })().then(
       (next) => {
         if (!active) return;
-        if (next === 'dentro') navigate('/convite', { replace: true });
+        if (next.status === 'dentro' && !stayWhenInside) navigate('/convite', { replace: true });
         else setEntry(next);
       },
       (error: Error) => { if (active) setEntry({ status: 'erro', message: error.message }); },
     );
     return () => { active = false; };
-  }, [hash, navigate, attempt]);
+  }, [hash, navigate, attempt, stayWhenInside]);
 
   const retry = useCallback(() => {
     setEntry({ status: 'carregando' });
