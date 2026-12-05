@@ -82,13 +82,35 @@ describe('galeria', () => {
   });
 
   test('abas não misturam categorias', async () => {
+    vi.setSystemTime(new Date('2026-12-13T09:00:00-03:00'));
     const user = await open();
+    await user.click(screen.getByRole('tab', { name: 'Antes do evento' }));
+    await screen.findByText('legenda 1');
     expect(api.listPhotos).toHaveBeenLastCalledWith('antes');
     vi.mocked(api.listPhotos).mockResolvedValue([photo('9', { category: 'evento', caption: 'no rolê' })]);
     await user.click(screen.getByRole('tab', { name: 'Dia do evento' }));
     expect(await screen.findByText('no rolê')).toBeTruthy();
     expect(api.listPhotos).toHaveBeenLastCalledWith('evento');
     expect(screen.queryByText('legenda 1')).toBeNull();
+  });
+
+  test('antes de 12/12 o dia do evento fica em breve, sem envio', async () => {
+    const user = await open();
+    await screen.findByTestId('autoria');
+    await user.click(screen.getByRole('tab', { name: 'Dia do evento' }));
+    expect(screen.getByRole('heading', { name: 'Disponível em breve' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Enviar uma foto' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Enviar foto' })).toBeNull();
+    expect(api.listPhotos).not.toHaveBeenCalledWith('evento');
+  });
+
+  test('em 12/12 o envio no dia do evento é liberado', async () => {
+    vi.setSystemTime(new Date('2026-12-12T00:00:00-03:00'));
+    vi.mocked(api.listPhotos).mockResolvedValue([]);
+    await open('/fotos?ver=evento');
+    expect(await screen.findByRole('link', { name: 'Enviar uma foto' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Enviar foto' })).toBeTruthy();
+    expect(screen.queryByText('Disponível em breve')).toBeNull();
   });
 
   test('durante a festa abre no dia do evento', async () => {

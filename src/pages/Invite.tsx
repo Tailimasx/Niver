@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ArchTitle } from '../components/ArchTitle';
 import { Countdown } from '../components/Countdown';
 import { Loading, Trouble } from '../components/Notices';
@@ -14,18 +15,19 @@ export default function Invite() {
   const { data, error, retry } = useLoad<[EventContent, Choice | null]>(load);
   const [saved, setSaved] = useState<Choice | null>(null);
   const [calling, setCalling] = useState(false);
+  const navigate = useNavigate();
 
   if (error) return <Trouble message={error} onRetry={retry} />;
   if (!data) return <Loading />;
   const [event, initial] = data;
   const answer = saved ?? initial;
 
-  const show = (next: boolean) => {
-    setCalling(next);
+  const skip = () => {
     window.scrollTo(0, 0);
+    navigate('/fotos');
   };
 
-  if (calling && answer) return <MemoryCall choice={answer} onSkip={() => show(false)} />;
+  if (calling && answer) return <MemoryCall choice={answer} onSkip={skip} />;
 
   return (
     <main className={`tela verde com-nav ${styles.convite}`} data-testid="pagina-convite">
@@ -41,7 +43,7 @@ export default function Invite() {
           </div>
         </div>
       </section>
-      <Rsvp saved={answer} onSaved={(choice) => { setSaved(choice); show(true); }} />
+      <Rsvp saved={answer} onSaved={(choice) => { setSaved(choice); setCalling(true); window.scrollTo(0, 0); }} />
     </main>
   );
 }

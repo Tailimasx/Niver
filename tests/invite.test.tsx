@@ -13,6 +13,7 @@ vi.mock('../src/lib/api', async (original) => ({
   getEvent: vi.fn(),
   getMyRsvp: vi.fn(),
   setRsvp: vi.fn(),
+  listPhotos: vi.fn(),
 }));
 
 // textos fictícios: os verdadeiros ficam só no banco
@@ -32,6 +33,8 @@ beforeEach(() => {
   vi.mocked(api.getEvent).mockResolvedValue(EVENT);
   vi.mocked(api.getMyRsvp).mockResolvedValue(null);
   vi.mocked(api.setRsvp).mockResolvedValue();
+  vi.mocked(api.listPhotos).mockResolvedValue([]);
+  window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} })) as any;
 });
 afterEach(() => {
   cleanup();
@@ -128,16 +131,15 @@ describe('confirmação', () => {
     expect(screen.queryByText(CALL)).toBeNull();
   });
 
-  test('depois de confirmar vem a chamada para as fotos, e dá para pular', async () => {
+  test('depois de confirmar vem a chamada para as fotos, e pular leva às fotos', async () => {
     const user = open();
     await user.click(await option(YES));
     await user.click(confirm());
     expect(await screen.findByText(CALL)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Enviar uma foto' }).getAttribute('href')).toBe('/enviar');
     await user.click(screen.getByRole('button', { name: 'Agora não' }));
+    expect(await screen.findByRole('tab', { name: 'Antes do evento' })).toBeTruthy();
     expect(screen.queryByText(CALL)).toBeNull();
-    expect((await option(YES)).checked).toBe(true);
-    expect(screen.getByRole('status').textContent).toMatch(/Resposta salva/);
   });
 });
 

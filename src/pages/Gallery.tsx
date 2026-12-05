@@ -19,6 +19,8 @@ export default function Gallery() {
   const [params, setParams] = useSearchParams();
   const asked = params.get('ver') as View | null;
   const view: View = asked && views.includes(asked) ? asked : phase === 'festa' ? 'evento' : views[0];
+  // as fotos do dia só abrem em 12/12
+  const soon = phase === 'antes' && view === 'evento';
 
   return (
     <main className={`tela escura com-nav ${styles.galeria}`}>
@@ -28,9 +30,14 @@ export default function Gallery() {
             <button key={v} type="button" role="tab" aria-selected={v === view} onClick={() => setParams({ ver: v }, { replace: true })}>{LABELS[v]}</button>
           ))}
         </div>
-        <Link className={styles.enviar} to="/enviar" aria-label="Enviar foto">+</Link>
+        {!soon && <Link className={styles.enviar} to="/enviar" aria-label="Enviar foto">+</Link>}
       </header>
-      <PhotoSet key={view} view={view} />
+      {soon ? (
+        <div className={styles.aviso}>
+          <h1>Disponível em breve</h1>
+          <p>As fotos do dia do evento abrem em 12/12.</p>
+        </div>
+      ) : <PhotoSet key={view} view={view} />}
     </main>
   );
 }
