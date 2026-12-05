@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env*
+!.env.example
+docs/
+images/eu*
+supabase/seed.private.sql
+.superpowers/
