@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import GuestArea from './components/GuestArea';
+import Admin from './pages/admin';
 import Home from './pages/Home';
 import Identify from './pages/Identify';
 import Invite from './pages/Invite';
@@ -19,6 +20,7 @@ export default function App() {
         <Route path="/fotos" element={<Soon />} />
         <Route path="/enviar" element={<Soon />} />
       </Route>
+      <Route path="/admin" element={<Admin />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

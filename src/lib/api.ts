@@ -10,17 +10,23 @@ const OFFLINE = 'Não consegui falar com a festa agora. Confira sua internet e t
 
 type Failure = { code?: string; message?: string; status?: number };
 
+const AUTH_MESSAGES: Record<string, string> = {
+  invalid_credentials: 'E-mail ou senha errados.',
+  mfa_verification_failed: 'Código errado. Confira no aplicativo e tente de novo.',
+};
+
 function toApiError(error: unknown): ApiError {
   if (error instanceof ApiError) return error;
   const e = (error ?? {}) as Failure;
   // P0001: mensagem escrita pelas funções do banco, já em português
   if (e.code === 'P0001' && e.message) return new ApiError(e.message);
+  if (e.code && AUTH_MESSAGES[e.code]) return new ApiError(AUTH_MESSAGES[e.code]);
   if (e.status === 429) return new ApiError('Muita gente entrando ao mesmo tempo nessa rede. Espere uns minutos e tente de novo.');
   console.error(error);
   return new ApiError(OFFLINE);
 }
 
-async function call<T>(work: (db: SupabaseClient) => Promise<T>): Promise<T> {
+export async function call<T>(work: (db: SupabaseClient) => Promise<T>): Promise<T> {
   try {
     return await work(getSupabase());
   } catch (error) {
@@ -28,7 +34,7 @@ async function call<T>(work: (db: SupabaseClient) => Promise<T>): Promise<T> {
   }
 }
 
-async function unwrap<T>(request: PromiseLike<{ data: unknown; error: unknown }>): Promise<T> {
+export async function unwrap<T>(request: PromiseLike<{ data: unknown; error: unknown }>): Promise<T> {
   const { data, error } = await request;
   if (error) throw error;
   return data as T;

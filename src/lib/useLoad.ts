@@ -19,5 +19,8 @@ export function useLoad<T>(load: () => Promise<T>) {
     setAttempt((n) => n + 1);
   }, []);
 
-  return { ...state, retry };
+  /** Busca de novo sem apagar o que já está na tela. */
+  const reload = useCallback(() => setAttempt((n) => n + 1), []);
+
+  return { ...state, retry, reload };
 }

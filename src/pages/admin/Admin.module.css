@@ -1,0 +1,28 @@
+.avatar { border-radius: 50%; box-shadow: 0 0 0 4px var(--mostarda); }
+.acesso { width: 100%; max-width: 360px; text-align: left; }
+.acesso p { text-align: center; }
+.qr { justify-self: center; background: #fff; padding: 8px; border-radius: 16px; }
+.segredo { margin: 0; padding: 0.6rem 0.9rem; border-radius: 14px; background: #fff; color: var(--tinta); font-size: 0.85rem; overflow-wrap: anywhere; user-select: all; }
+
+.painel.painel { max-width: 760px; }
+.painel > * + * { margin-top: 1rem; }
+.topo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.painel .topo h1 { flex: 1; margin: 0; font-size: 1.7rem; }
+.topo a { color: var(--cereja); font-weight: 800; }
+.totais { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 0.6rem; padding: 0; list-style: none; }
+.totais li { padding: 0.6rem; border: 2px solid #f0dfcf; border-radius: 18px; background: #fff; text-align: center; font-size: 0.85rem; }
+.totais b { display: block; color: var(--cereja); font: 400 2rem Chewy, cursive; }
+.caixa { padding: 1rem; border: 2px solid var(--mostarda); border-radius: 18px; background: #fff8ef; }
+.caixa > * { margin: 0 0 0.6rem; }
+.lista { display: grid; gap: 0.7rem; padding: 0; list-style: none; }
+.lista li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 0.4rem 0.8rem; padding: 0.8rem; border: 2px solid #f0dfcf; border-radius: 20px; background: #fff; }
+.lista img { width: 52px; height: 52px; border-radius: 50%; }
+.lista h2 { margin: 0; font-size: 1.3rem; overflow-wrap: anywhere; }
+.lista p { margin: 0; font-size: 0.9rem; overflow-wrap: anywhere; }
+.lista .marcas { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.35rem; }
+.marcas span { padding: 0.1rem 0.6rem; border-radius: 999px; background: var(--verde); color: var(--creme); font-size: 0.78rem; font-weight: 800; }
+.marcas .alerta { background: var(--mostarda); color: var(--tinta); }
+.lista .bloqueado { opacity: 0.7; }
+.acoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.acao { padding: 0 1rem; border: 2px solid var(--verde); border-radius: 999px; background: transparent; color: var(--verde); font: 800 0.85rem Nunito, sans-serif; }
+.acao.perigo { border-color: var(--cereja); color: var(--cereja); }
