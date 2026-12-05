@@ -16,7 +16,7 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--toque);
-  padding: 0 1.3rem;
+  padding: 0 clamp(0.7rem, 3.4vw, 1.3rem);
   border-radius: 999px;
   color: var(--cereja);
   font-family: Chewy, cursive;

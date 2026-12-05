@@ -13,7 +13,7 @@ export default function GuestArea() {
   return (
     <>
       <Outlet context={data} />
-      <BottomNav />
+      <BottomNav isAdmin={data.isAdmin} />
     </>
   );
 }

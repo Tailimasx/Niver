@@ -3,10 +3,11 @@ import styles from './BottomNav.module.css';
 
 const PAGES = [['/convite', 'Convite'], ['/regras', 'Regras'], ['/fotos', 'Fotos']] as const;
 
-export function BottomNav() {
+export function BottomNav({ isAdmin = false }: { isAdmin?: boolean }) {
+  const pages = isAdmin ? [...PAGES, ['/admin', 'Painel'] as const] : PAGES;
   return (
     <nav className={styles.nav} aria-label="Principal">
-      {PAGES.map(([to, label]) => (
+      {pages.map(([to, label]) => (
         <NavLink key={to} to={to} className={({ isActive }) => (isActive ? styles.ativo : '')}>{label}</NavLink>
       ))}
     </nav>

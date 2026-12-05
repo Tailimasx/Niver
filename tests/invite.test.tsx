@@ -151,6 +151,17 @@ describe('regulamento e navegação', () => {
     expect(screen.getByRole('list', { name: 'Não permitido' }).textContent).toBe('Reclamar');
   });
 
+  test('só a administradora tem o atalho para o painel', async () => {
+    vi.mocked(api.getMe).mockResolvedValue({ id: '1', name: 'Bia', avatar: 0, isAdmin: true });
+    open();
+    expect((await screen.findByRole('link', { name: 'Painel' })).getAttribute('href')).toBe('/admin');
+    cleanup();
+    vi.mocked(api.getMe).mockResolvedValue({ id: '2', name: 'Rafa', avatar: 3, isAdmin: false });
+    open();
+    await screen.findByRole('link', { name: 'Regras' });
+    expect(screen.queryByRole('link', { name: 'Painel' })).toBeNull();
+  });
+
   test('a navegação inferior leva do convite às regras', async () => {
     const user = open();
     await user.click(await screen.findByRole('link', { name: 'Regras' }));
