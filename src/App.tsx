@@ -1,12 +1,12 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import GuestArea from './components/GuestArea';
 import Admin from './pages/admin';
+import Gallery from './pages/Gallery';
 import Home from './pages/Home';
 import Identify from './pages/Identify';
 import Invite from './pages/Invite';
 import Return from './pages/Return';
 import Rules from './pages/Rules';
-import Soon from './pages/Soon';
 import Upload from './pages/Upload';
 
 export default function App() {
@@ -18,7 +18,7 @@ export default function App() {
       <Route element={<GuestArea />}>
         <Route path="/convite" element={<Invite />} />
         <Route path="/regras" element={<Rules />} />
-        <Route path="/fotos" element={<Soon />} />
+        <Route path="/fotos" element={<Gallery />} />
         <Route path="/enviar" element={<Upload />} />
       </Route>
       <Route path="/admin" element={<Admin />} />

@@ -98,3 +98,4 @@ form .botao { justify-self: center; }
 
 /* espaço para a navegação inferior não cobrir o fim da página */
 .tela.com-nav { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+body:has(.tela.escura) { background-color: #160e10; color: var(--creme); }

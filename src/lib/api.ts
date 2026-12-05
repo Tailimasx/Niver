@@ -155,3 +155,55 @@ export function deletePhoto(id: string): Promise<void> {
     await unwrap(bucket(db).remove([path, thumb_path]));
   });
 }
+
+export type Photo = {
+  id: string;
+  url: string;
+  thumbUrl: string;
+  caption: string;
+  category: Category;
+  author: { id: string; name: string; avatar: number };
+  counts: Record<string, number>;
+  mine: string[];
+};
+
+type PhotoRow = Pick<Photo, 'id' | 'category' | 'author'> & {
+  caption: string | null;
+  path: string;
+  thumb_path: string;
+  reactions: { guest_id: string; emoji: string }[];
+};
+
+const LINK_SECONDS = 6 * 60 * 60;
+
+export function listPhotos(category: Category | 'todas'): Promise<Photo[]> {
+  return call(async (db) => {
+    let query = db.from('photos')
+      .select('id, caption, category, path, thumb_path, author:guests!photos_guest_id_fkey(id, name, avatar), reactions(guest_id, emoji)')
+      .order('created_at', { ascending: false });
+    if (category !== 'todas') query = query.eq('category', category);
+    const [rows, me] = await Promise.all([unwrap<PhotoRow[]>(query), unwrap<string>(db.rpc('current_guest_id'))]);
+    if (!rows.length) return [];
+    // o bucket é privado: cada visita recebe endereços temporários
+    const links = await unwrap<{ path: string | null; signedUrl: string }[]>(
+      bucket(db).createSignedUrls(rows.flatMap((r) => [r.path, r.thumb_path]), LINK_SECONDS));
+    const url = new Map(links.map((l) => [l.path, l.signedUrl]));
+    return rows.map((r) => {
+      const counts: Record<string, number> = {};
+      for (const { emoji } of r.reactions) counts[emoji] = (counts[emoji] ?? 0) + 1;
+      return {
+        id: r.id, category: r.category, author: r.author, counts,
+        caption: r.caption ?? '',
+        url: url.get(r.path) ?? '',
+        thumbUrl: url.get(r.thumb_path) ?? '',
+        mine: r.reactions.filter((x) => x.guest_id === me).map((x) => x.emoji),
+      };
+    });
+  });
+}
+
+export function setReaction(photoId: string, emoji: string, on: boolean): Promise<void> {
+  return call(async (db) => {
+    await unwrap(db.rpc('set_reaction', { p_photo: photoId, p_emoji: emoji, p_on: on }));
+  });
+}

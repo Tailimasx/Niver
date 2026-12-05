@@ -1,0 +1,16 @@
+.fila { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.35rem; }
+.fila button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0.3rem 0;
+  border-radius: 18px;
+  background: rgba(255, 243, 228, 0.16);
+  color: var(--creme);
+  font: 800 0.8rem/1.1 Nunito, sans-serif;
+}
+.fila img { width: 28px; height: 28px; border-radius: 0; transition: transform 0.15s; }
+.fila button:active img { transform: scale(1.3); }
+.fila button[aria-pressed='true'] { background: var(--mostarda); color: var(--tinta); }

@@ -1,0 +1,13 @@
+.janela { overflow: hidden; }
+/* pan-y: arrastar de lado passa a foto, de cima para baixo continua rolando a página */
+.trilho { display: flex; touch-action: pan-y pinch-zoom; }
+.slide { flex: 0 0 100%; min-width: 0; display: flex; align-items: center; justify-content: center; height: clamp(220px, calc(100dvh - 390px), 640px); padding: 0 0.4rem; }
+.slide img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 20px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45); }
+.controles { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin-top: 0.5rem; font-weight: 800; font-size: 0.85rem; }
+.controles button { width: var(--toque); height: var(--toque); background: rgba(0, 0, 0, 0.35); color: var(--creme); font: 800 1.1rem Nunito, sans-serif; }
+
+@media (min-width: 900px) {
+  .slide { height: clamp(240px, calc(100dvh - 420px), 620px); }
+  .espiando .slide { flex-basis: 66%; padding: 0 1rem; transition: opacity 0.3s; }
+  .espiando .slide[aria-hidden='true'] { opacity: 0.4; }
+}

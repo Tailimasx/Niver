@@ -1,0 +1,25 @@
+.galeria { position: relative; display: flex; flex-direction: column; gap: 0.75rem; }
+.galeria.galeria { padding-inline: 0.8rem; padding-top: 0.8rem; }
+.galeria > * { position: relative; z-index: 1; }
+.topo { display: flex; align-items: center; gap: 0.5rem; }
+.abas { display: flex; flex: 1; gap: 0.3rem; min-width: 0; padding: 0.3rem; border-radius: 999px; background: rgba(0, 0, 0, 0.4); }
+.abas button { flex: 1; background: transparent; color: var(--creme); font-size: 1.05rem; }
+.abas button[aria-selected='true'] { background: var(--creme); color: var(--cereja); }
+.enviar { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--mostarda); color: var(--tinta); font-family: Chewy, cursive; font-size: 2rem; line-height: 1; text-decoration: none; }
+.aviso { display: grid; justify-items: center; gap: 0.5rem; margin-top: 4rem; text-align: center; }
+.aviso h1, .aviso p { margin: 0; }
+.autoria { display: flex; align-items: flex-start; gap: 0.6rem; }
+.autoria img { flex: none; width: 38px; height: 38px; border-radius: 50%; }
+.autoria b { font-size: 0.85rem; }
+.autoria p { margin: 0; font-size: 0.92rem; overflow-wrap: anywhere; }
+.excluir { align-self: center; padding: 0 1rem; background: transparent; color: var(--creme); font: 800 0.8rem Nunito, sans-serif; text-decoration: underline; }
+
+/* a foto atual ampliada e desfocada, trocando suavemente */
+.galeria > .fundo { position: fixed; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; }
+.fundo div { position: absolute; inset: -60px; background-position: center; background-size: cover; filter: blur(34px) brightness(0.55); opacity: 0; transition: opacity 0.7s; }
+.fundo div.atual { opacity: 1; }
+
+@media (min-width: 900px) {
+  .galeria.galeria { max-width: 900px; }
+  .topo, .autoria, .galeria > [role='group'] { width: 100%; max-width: 520px; align-self: center; }
+}
