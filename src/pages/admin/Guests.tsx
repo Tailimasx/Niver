@@ -84,7 +84,7 @@ export default function Guests() {
                 async () => { await setBlocked(g.id, !g.blocked); reload(); },
               )}>{g.blocked ? 'Desbloquear' : 'Bloquear'}</button>
               <button type="button" className={`${styles.acao} ${styles.perigo}`} disabled={busy} onClick={() => act(
-                `Remover ${g.name}? Resposta, fotos e reações são apagadas e não voltam.`,
+                `Remover ${g.name}? Resposta, fotos, reações e comentários são apagados e não voltam.`,
                 async () => { await removeGuest(g.id); reload(); },
               )}>Remover</button>
             </div>

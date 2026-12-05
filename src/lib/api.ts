@@ -165,6 +165,7 @@ export type Photo = {
   author: { id: string; name: string; avatar: number };
   counts: Record<string, number>;
   mine: string[];
+  comments: number;
 };
 
 type PhotoRow = Pick<Photo, 'id' | 'category' | 'author'> & {
@@ -172,6 +173,7 @@ type PhotoRow = Pick<Photo, 'id' | 'category' | 'author'> & {
   path: string;
   thumb_path: string;
   reactions: { guest_id: string; emoji: string }[];
+  comments: { count: number }[];
 };
 
 const LINK_SECONDS = 6 * 60 * 60;
@@ -179,7 +181,7 @@ const LINK_SECONDS = 6 * 60 * 60;
 export function listPhotos(category: Category | 'todas'): Promise<Photo[]> {
   return call(async (db) => {
     let query = db.from('photos')
-      .select('id, caption, category, path, thumb_path, author:guests!photos_guest_id_fkey(id, name, avatar), reactions(guest_id, emoji)')
+      .select('id, caption, category, path, thumb_path, author:guests!photos_guest_id_fkey(id, name, avatar), reactions(guest_id, emoji), comments(count)')
       .order('created_at', { ascending: false });
     if (category !== 'todas') query = query.eq('category', category);
     const [rows, me] = await Promise.all([unwrap<PhotoRow[]>(query), unwrap<string>(db.rpc('current_guest_id'))]);
@@ -197,6 +199,7 @@ export function listPhotos(category: Category | 'todas'): Promise<Photo[]> {
         url: url.get(r.path) ?? '',
         thumbUrl: url.get(r.thumb_path) ?? '',
         mine: r.reactions.filter((x) => x.guest_id === me).map((x) => x.emoji),
+        comments: r.comments?.[0]?.count ?? 0,
       };
     });
   });
@@ -205,5 +208,29 @@ export function listPhotos(category: Category | 'todas'): Promise<Photo[]> {
 export function setReaction(photoId: string, emoji: string, on: boolean): Promise<void> {
   return call(async (db) => {
     await unwrap(db.rpc('set_reaction', { p_photo: photoId, p_emoji: emoji, p_on: on }));
+  });
+}
+
+export type Comment = { id: string; body: string; author: { id: string; name: string; avatar: number } };
+
+const COMMENT_FIELDS = 'id, body, author:guests!comments_guest_id_fkey(id, name, avatar)';
+
+export function listComments(photoId: string): Promise<Comment[]> {
+  return call((db) => unwrap<Comment[]>(
+    db.from('comments').select(COMMENT_FIELDS).eq('photo_id', photoId).order('created_at')));
+}
+
+/** Uma requisição só: se uma segunda falhasse, o comentário já gravado pareceria perdido e seria repetido. */
+export function addComment(photoId: string, body: string, author: Comment['author']): Promise<Comment> {
+  return call(async (db) => {
+    const row = await unwrap<{ id: string; body: string }>(db.rpc('add_comment', { p_photo: photoId, p_body: body }).single());
+    return { id: row.id, body: row.body, author };
+  });
+}
+
+export function deleteComment(id: string): Promise<void> {
+  return call(async (db) => {
+    const gone = await unwrap<unknown[]>(db.from('comments').delete().eq('id', id).select('id'));
+    if (!gone.length) throw new ApiError('Não deu para excluir esse comentário.');
   });
 }

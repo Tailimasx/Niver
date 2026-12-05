@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import { Carousel } from '../components/Carousel';
+import { Comments } from '../components/Comments';
 import { Trouble } from '../components/Notices';
 import { Reactions } from '../components/Reactions';
 import { deletePhoto, listPhotos, setReaction, type Category, type Guest, type Photo } from '../lib/api';
@@ -56,6 +57,8 @@ function Album({ initial }: { initial: Photo[] }) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [problem, setProblem] = useState('');
+  const [talking, setTalking] = useState(false);
+  const wasPlaying = useRef(false);
   const pending = useRef(new Set<string>());
 
   useEffect(() => setProblem(''), [index]);
@@ -128,6 +131,17 @@ function Album({ initial }: { initial: Photo[] }) {
         </div>
       </div>
       <Reactions counts={photo.counts} mine={photo.mine} onToggle={toggle} />
+      <button type="button" className={styles.comentar} onClick={() => { wasPlaying.current = playing; setPlaying(false); setTalking(true); }}>
+        💬 <span>{photo.comments ? `${photo.comments} ${photo.comments === 1 ? 'comentário' : 'comentários'}` : 'Comentar'}</span>
+      </button>
+      {talking && (
+        <Comments
+          photoId={photo.id}
+          me={me}
+          onCount={(n) => setPhotos((list) => list.map((p) => (p.id === photo.id ? { ...p, comments: n } : p)))}
+          onClose={() => { setTalking(false); setPlaying(wasPlaying.current); }}
+        />
+      )}
       {problem && <p className="erro" role="alert">{problem}</p>}
       {photo.author.id === me.id && <button type="button" className={styles.excluir} onClick={remove}>Excluir minha foto</button>}
     </>

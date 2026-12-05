@@ -18,7 +18,7 @@ vi.mock('../src/lib/api', async (original) => ({
 
 const photo: api.Photo = {
   id: 'p1', url: 'u', thumbUrl: 't', caption: 'legenda velha', category: 'antes',
-  author: { id: 'a', name: 'Ana', avatar: 3 }, counts: { '🔥': 2, '😂': 1 }, mine: [],
+  author: { id: 'a', name: 'Ana', avatar: 3 }, counts: { '🔥': 2, '😂': 1 }, mine: [], comments: 0,
 };
 
 beforeEach(() => {

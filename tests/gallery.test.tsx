@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useMemo } from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -13,6 +13,9 @@ vi.mock('../src/lib/api', async (original) => ({
   listPhotos: vi.fn(),
   setReaction: vi.fn(),
   deletePhoto: vi.fn(),
+  listComments: vi.fn(),
+  addComment: vi.fn(),
+  deleteComment: vi.fn(),
 }));
 
 // o Embla mede a tela, o que o jsdom não faz: trocamos por um carrossel que só guarda a posição
@@ -39,7 +42,7 @@ vi.mock('embla-carousel-react', () => ({
 const ME = { id: 'eu', name: 'Bia', avatar: 5, isAdmin: false };
 const photo = (id: string, over: Partial<api.Photo> = {}): api.Photo => ({
   id, url: `https://f/${id}.webp`, thumbUrl: `https://f/${id}_t.webp`, caption: `legenda ${id}`, category: 'antes',
-  author: { id: 'outro', name: 'Rafa', avatar: 3 }, counts: {}, mine: [], ...over,
+  author: { id: 'outro', name: 'Rafa', avatar: 3 }, counts: {}, mine: [], comments: 0, ...over,
 });
 const THREE = [photo('1', { counts: { '❤️': 2 } }), photo('2', { author: { id: 'eu', name: 'Bia', avatar: 5 }, caption: '' }), photo('3')];
 
@@ -54,6 +57,8 @@ beforeEach(() => {
   vi.mocked(api.listPhotos).mockResolvedValue(THREE);
   vi.mocked(api.setReaction).mockResolvedValue();
   vi.mocked(api.deletePhoto).mockResolvedValue();
+  vi.mocked(api.listComments).mockResolvedValue([]);
+  vi.mocked(api.deleteComment).mockResolvedValue();
 });
 afterEach(() => {
   cleanup();
@@ -255,5 +260,126 @@ describe('excluir', () => {
     await user.click(screen.getByRole('button', { name: 'Excluir minha foto' }));
     expect(api.deletePhoto).toHaveBeenCalledWith('2');
     expect(await screen.findByText('1 de 2')).toBeTruthy();
+  });
+});
+
+const comment = (id: string, author: api.Comment['author'], body: string): api.Comment => ({ id, body, author });
+const RAFA = { id: 'outro', name: 'Rafa', avatar: 3 };
+const BIA = { id: 'eu', name: 'Bia', avatar: 5 };
+const sheet = () => screen.getByRole('dialog', { name: 'Comentários' });
+
+async function openComments(list: api.Comment[] = [comment('c1', RAFA, 'que foto!'), comment('c2', BIA, 'eu avisei')]) {
+  vi.mocked(api.listComments).mockResolvedValue(list);
+  const user = await open();
+  await screen.findByTestId('autoria');
+  await user.click(screen.getByRole('button', { name: /coment/i }));
+  await within(await screen.findByRole('dialog', { name: 'Comentários' })).findByText(list[0]?.body ?? 'Ninguém comentou ainda. Seja a primeira pessoa!');
+  return user;
+}
+
+describe('comentários', () => {
+  test('o botão mostra quantos comentários a foto tem', async () => {
+    vi.mocked(api.listPhotos).mockResolvedValue([photo('1', { comments: 2 }), photo('2')]);
+    const user = await open();
+    await screen.findByTestId('autoria');
+    expect(screen.getByRole('button', { name: '💬 2 comentários' })).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Próxima foto' }));
+    expect(screen.getByRole('button', { name: '💬 Comentar' })).toBeTruthy();
+  });
+
+  test('abrir mostra autor e texto, e pausa a troca automática', async () => {
+    await openComments();
+    expect(api.listComments).toHaveBeenCalledWith('1');
+    const items = within(sheet()).getAllByRole('listitem');
+    expect(items[0].textContent).toContain('Rafa');
+    expect(items[0].textContent).toContain('que foto!');
+    await tick(15000);
+    expect(position()).toBe('1 de 3');
+  });
+
+  test('fechar devolve a troca automática como estava', async () => {
+    const user = await openComments();
+    await user.click(within(sheet()).getByRole('button', { name: 'Fechar comentários' }));
+    await tick();
+    expect(position()).toBe('2 de 3');
+  });
+
+  test('o resto da página fica inativo com o painel aberto e o foco vai para o painel', async () => {
+    const user = await openComments();
+    expect(document.activeElement?.id).toBe('titulo-comentarios');
+    expect(screen.getByTestId('carrossel').closest('[inert]')).toBeTruthy();
+    await user.click(within(sheet()).getByRole('button', { name: 'Fechar comentários' }));
+    expect(document.querySelector('[inert]')).toBeNull();
+    expect(document.activeElement?.textContent).toMatch(/coment/i);
+  });
+
+  test('enviar e excluir ao mesmo tempo não perde nenhuma das mudanças', async () => {
+    let finish!: (c: api.Comment) => void;
+    vi.mocked(api.addComment).mockReturnValue(new Promise((done) => { finish = done; }));
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const user = await openComments();
+    await user.type(within(sheet()).getByRole('textbox', { name: 'Escreva um comentário' }), 'novo');
+    await user.click(within(sheet()).getByRole('button', { name: 'Enviar' }));
+    await user.click(within(sheet()).getByRole('button', { name: 'Excluir comentário' }));
+    await within(sheet()).findByText('que foto!');
+    expect(within(sheet()).queryByText('eu avisei')).toBeNull();
+    await act(async () => finish(comment('c3', BIA, 'novo')));
+    expect(within(sheet()).getByText('novo')).toBeTruthy();
+    expect(within(sheet()).queryByText('eu avisei')).toBeNull();
+    await user.click(within(sheet()).getByRole('button', { name: 'Fechar comentários' }));
+    expect(screen.getByRole('button', { name: '💬 2 comentários' })).toBeTruthy();
+  });
+
+  test('sem comentários aparece um convite para comentar', async () => {
+    await openComments([]);
+    expect(within(sheet()).getByText('Ninguém comentou ainda. Seja a primeira pessoa!')).toBeTruthy();
+  });
+
+  test('enviar acrescenta o comentário, limpa o campo e soma no botão', async () => {
+    vi.mocked(api.addComment).mockResolvedValue(comment('c3', BIA, 'kkkk'));
+    const user = await openComments();
+    const field = within(sheet()).getByRole('textbox', { name: 'Escreva um comentário' }) as HTMLTextAreaElement;
+    const send = within(sheet()).getByRole('button', { name: 'Enviar' }) as HTMLButtonElement;
+    expect(send.disabled).toBe(true);
+    await user.type(field, '  kkkk ');
+    await user.click(send);
+    expect(api.addComment).toHaveBeenCalledWith('1', 'kkkk', BIA);
+    expect(await within(sheet()).findByText('kkkk')).toBeTruthy();
+    expect(field.value).toBe('');
+    await user.click(within(sheet()).getByRole('button', { name: 'Fechar comentários' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('button', { name: '💬 3 comentários' })).toBeTruthy();
+  });
+
+  test('falha ao enviar mantém o texto e explica', async () => {
+    vi.mocked(api.addComment).mockRejectedValue(new api.ApiError('Sem conexão.'));
+    const user = await openComments();
+    const field = within(sheet()).getByRole('textbox', { name: 'Escreva um comentário' }) as HTMLTextAreaElement;
+    await user.type(field, 'oi');
+    await user.click(within(sheet()).getByRole('button', { name: 'Enviar' }));
+    expect((await within(sheet()).findByRole('alert')).textContent).toBe('Sem conexão.');
+    expect(field.value).toBe('oi');
+  });
+
+  test('o campo aceita até 200 caracteres', async () => {
+    await openComments();
+    expect(within(sheet()).getByRole('textbox', { name: 'Escreva um comentário' }).getAttribute('maxlength')).toBe('200');
+  });
+
+  test('excluir aparece só nos próprios e pede confirmação', async () => {
+    const ask = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const user = await openComments();
+    const [theirs, mine] = within(sheet()).getAllByRole('listitem');
+    expect(within(theirs).queryByRole('button', { name: 'Excluir comentário' })).toBeNull();
+    await user.click(within(mine).getByRole('button', { name: 'Excluir comentário' }));
+    expect(ask).toHaveBeenCalled();
+    expect(api.deleteComment).toHaveBeenCalledWith('c2');
+    expect(within(sheet()).queryByText('eu avisei')).toBeNull();
+  });
+
+  test('a administradora exclui qualquer comentário', async () => {
+    vi.mocked(api.getMe).mockResolvedValue({ ...ME, isAdmin: true });
+    await openComments();
+    expect(within(sheet()).getAllByRole('button', { name: 'Excluir comentário' })).toHaveLength(2);
   });
 });

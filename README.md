@@ -21,7 +21,7 @@ npm run build
 
 ## 2. Montar o banco (SQL Editor)
 
-1. Cole e rode `supabase/schema.sql` inteiro.
+1. Cole e rode `supabase/schema.sql` inteiro. Depois, em uma consulta nova, rode `supabase/002-comentarios.sql`.
 2. Copie `supabase/seed.example.sql` para `supabase/seed.private.sql` (ignorado pelo git) e troque pelos textos reais.
 3. No fim do arquivo privado, defina a primeira chave do link do convite, com pelo menos 20 caracteres aleatórios:
 
@@ -74,6 +74,12 @@ Entrar no painel troca a sessão daquele navegador pela sua conta.
 3. **Deploy**. Depois, o link do convite é o endereço publicado seguido de `/#k=SUA-CHAVE`.
 
 Para trocar o link: painel → **Gerar novo link do convite**. O anterior deixa de valer para quem ainda não entrou.
+
+## Atualizações do banco
+
+Arquivos `supabase/0NN-*.sql` trazem mudanças no banco. Em um projeto que já está no ar, rode cada arquivo novo **uma vez**, no SQL Editor, **antes** de publicar a versão do site que depende dele. Nunca rode o `schema.sql` de novo.
+
+- `002-comentarios.sql`: comentários nas fotos.
 
 ## Se o site mostrar "Não consegui falar com a festa"
 

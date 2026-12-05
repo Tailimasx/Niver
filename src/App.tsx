@@ -1,6 +1,6 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import GuestArea from './components/GuestArea';
-import Admin from './pages/admin';
 import Gallery from './pages/Gallery';
 import Home from './pages/Home';
 import Identify from './pages/Identify';
@@ -9,6 +9,10 @@ import Ranking from './pages/Ranking';
 import Return from './pages/Return';
 import Rules from './pages/Rules';
 import Upload from './pages/Upload';
+import { Loading } from './components/Notices';
+
+// o painel só baixa para quem abre /admin: convidados carregam menos no celular
+const Admin = lazy(() => import('./pages/admin'));
 
 export default function App() {
   return (
@@ -23,7 +27,7 @@ export default function App() {
         <Route path="/enviar" element={<Upload />} />
         <Route path="/ranking" element={<Ranking />} />
       </Route>
-      <Route path="/admin" element={<Admin />} />
+      <Route path="/admin" element={<Suspense fallback={<Loading />}><Admin /></Suspense>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

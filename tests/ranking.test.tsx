@@ -15,7 +15,7 @@ vi.mock('../src/lib/api', async (original) => ({
 
 const photo = (id: string, counts: Record<string, number> = {}): api.Photo => ({
   id, url: `https://f/${id}.webp`, thumbUrl: `https://f/${id}_t.webp`, caption: `legenda ${id}`, category: 'antes',
-  author: { id: `g${id}`, name: `Pessoa ${id}`, avatar: 3 }, counts, mine: [],
+  author: { id: `g${id}`, name: `Pessoa ${id}`, avatar: 3 }, counts, mine: [], comments: 0,
 });
 const CALL = 'Envie uma foto, ganhe reações e entre no ranking!';
 

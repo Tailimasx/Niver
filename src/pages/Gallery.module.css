@@ -12,6 +12,7 @@
 .autoria img { flex: none; width: 38px; height: 38px; border-radius: 50%; }
 .autoria b { font-size: 0.85rem; }
 .autoria p { margin: 0; font-size: 0.92rem; overflow-wrap: anywhere; }
+.comentar { align-self: center; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0 1.2rem; background: rgba(255, 243, 228, 0.16); color: var(--creme); font: 800 0.95rem Nunito, sans-serif; }
 .excluir { align-self: center; padding: 0 1rem; background: transparent; color: var(--creme); font: 800 0.8rem Nunito, sans-serif; text-decoration: underline; }
 
 /* a foto atual ampliada e desfocada, trocando suavemente */

@@ -1,0 +1,41 @@
+.fundo { position: fixed; z-index: 20; inset: 0; display: flex; align-items: flex-end; justify-content: center; background: rgba(20, 8, 10, 0.6); }
+.folha {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: 100%;
+  max-width: 480px;
+  max-height: 80dvh;
+  padding: 1rem 1.1rem calc(1rem + env(safe-area-inset-bottom));
+  border-radius: 28px 28px 0 0;
+  background: var(--creme) var(--grao-escuro);
+  color: var(--tinta);
+  animation: sobe 0.25s ease both;
+}
+.folha p { margin: 0; }
+.topo { display: flex; align-items: center; justify-content: space-between; }
+.topo h2 { margin: 0; font-size: 1.6rem; color: var(--cereja); }
+.fechar { width: var(--toque); background: transparent; color: var(--tinta); font-size: 1.2rem; }
+.vazio { padding: 1rem 0; text-align: center; font-weight: 800; }
+.lista { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 0.7rem; margin: 0; padding: 0; list-style: none; overscroll-behavior: contain; }
+.lista li { display: flex; align-items: flex-start; gap: 0.55rem; }
+.lista img { flex: none; width: 34px; height: 34px; border-radius: 50%; }
+.lista div { flex: 1; min-width: 0; }
+.lista b { font-size: 0.85rem; }
+.lista p { overflow-wrap: anywhere; }
+.excluir { min-height: 32px; padding: 0 0.4rem; background: transparent; color: var(--cereja); font: 800 0.78rem Nunito, sans-serif; text-decoration: underline; }
+.escrever { display: flex; align-items: flex-end; gap: 0.5rem; }
+.escrever textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--toque);
+  padding: 0.6rem 0.9rem;
+  border: 1.5px solid #e8d6c6;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--tinta);
+  font: 500 1rem Nunito, sans-serif; /* 16px: o iPhone não dá zoom ao tocar */
+  resize: none;
+}
+.escrever :global(.botao) { width: auto; min-height: var(--toque); padding: 0.4rem 1.1rem; font-size: 1.1rem; }
+@keyframes sobe { from { transform: translateY(40px); opacity: 0; } }

@@ -26,6 +26,7 @@ async function buildTemplate() {
   const db = new PGlite();
   await db.exec(SUPABASE_SHIM);
   await db.exec(readFileSync('supabase/schema.sql', 'utf8'));
+  await db.exec(readFileSync('supabase/002-comentarios.sql', 'utf8'));
   await db.exec(readFileSync('supabase/seed.example.sql', 'utf8'));
   await db.query(`update settings set invite_key_hash = encode(sha256(convert_to($1, 'UTF8')), 'hex')`, [KEY]);
   const dump = await db.dumpDataDir('none');

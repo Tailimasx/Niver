@@ -33,6 +33,7 @@ beforeEach(() => {
     id: 'p', caption: null, category: 'evento', path: 'g/p.webp', thumb_path: 'g/p_thumb.webp',
     author: { id: 'g', name: 'Rafa', avatar: 3 },
     reactions: [{ guest_id: 'eu', emoji: '🔥' }, { guest_id: 'x', emoji: '🔥' }, { guest_id: 'x', emoji: '😂' }],
+    comments: [{ count: 2 }],
   }];
 });
 
@@ -40,7 +41,7 @@ describe('lista de fotos', () => {
   test('conta reações, marca as minhas e usa endereços temporários', async () => {
     expect(await listPhotos('evento')).toEqual([{
       id: 'p', caption: '', category: 'evento', url: 'https://s/g/p.webp?t=1', thumbUrl: 'https://s/g/p_thumb.webp?t=1',
-      author: { id: 'g', name: 'Rafa', avatar: 3 }, counts: { '🔥': 2, '😂': 1 }, mine: ['🔥'],
+      author: { id: 'g', name: 'Rafa', avatar: 3 }, counts: { '🔥': 2, '😂': 1 }, mine: ['🔥'], comments: 2,
     }]);
     expect(fake.filters).toEqual([['category', 'evento']]);
   });

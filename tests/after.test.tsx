@@ -94,3 +94,11 @@ describe('ordem misturada', () => {
     expect(ids(shuffleForVisit(items.slice(1)))).toEqual(first.filter((id) => id !== 'f0'));
   });
 });
+
+describe('administradora no pós-festa', () => {
+  test('o menu da abertura mostra o atalho para o painel', async () => {
+    vi.mocked(api.getMe).mockResolvedValue({ id: '0', name: 'Aniversariante', avatar: 0, isAdmin: true });
+    open();
+    expect((await screen.findByRole('link', { name: 'Painel' })).getAttribute('href')).toBe('/admin');
+  });
+});

@@ -1,8 +1,12 @@
 import { Link } from 'react-router-dom';
 import { BottomNav } from '../components/BottomNav';
+import { getMe } from '../lib/api';
+import { useLoad } from '../lib/useLoad';
 import styles from './After.module.css';
 
 export default function After() {
+  // só para o atalho do painel: se falhar, a tela segue normal
+  const { data: me } = useLoad(getMe);
   return (
     <>
       <main className="tela centro com-nav">
@@ -18,7 +22,7 @@ export default function After() {
           <small>somente o dia do evento</small>
         </Link>
       </main>
-      <BottomNav />
+      <BottomNav isAdmin={me?.isAdmin ?? false} />
     </>
   );
 }
