@@ -1,0 +1,27 @@
+.titulo { text-align: center; }
+.titulo + .sub { margin: -0.75rem 0 1rem; text-align: center; font-weight: 800; }
+.lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.55rem; margin: 0; padding: 0; list-style: none; }
+.lista li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 80px;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--raio);
+  background: var(--creme);
+  color: var(--tinta);
+}
+.lista p { margin: 0; }
+.lista li.vaga { background: rgba(0, 0, 0, 0.22); color: var(--creme); border: 1.5px dashed rgba(255, 243, 228, 0.5); }
+.trofeu { flex: none; width: 40px; height: 40px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45)); }
+.ouro { color: #e9b11f; }
+.prata { color: #a9b2bd; }
+.bronze { color: #b8672f; }
+.numero { flex: none; width: 40px; text-align: center; font-family: Chewy, cursive; font-weight: 400; font-size: 1.5rem; }
+.lista img.foto { flex: none; width: 64px; height: 64px; object-fit: cover; border-radius: 14px; }
+.dados { flex: 1; min-width: 0; }
+.autor { display: flex; align-items: center; gap: 0.4rem; }
+.autor img { flex: none; width: 26px; height: 26px; border-radius: 50%; }
+.autor b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.convite { display: grid; justify-items: center; gap: 0.75rem; margin-top: 1.25rem; text-align: center; font-weight: 800; }
+.convite p { margin: 0; }

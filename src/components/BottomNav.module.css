@@ -16,11 +16,11 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--toque);
-  padding: 0 clamp(0.7rem, 3.4vw, 1.3rem);
+  padding: 0 clamp(0.4rem, 2.4vw, 0.85rem);
   border-radius: 999px;
   color: var(--cereja);
   font-family: Chewy, cursive;
-  font-size: 1.2rem;
+  font-size: clamp(0.98rem, 4.3vw, 1.15rem);
   text-decoration: none;
 }
 .nav a.ativo { background: var(--cereja); color: var(--creme); }
