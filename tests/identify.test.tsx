@@ -21,7 +21,7 @@ const BIA = { id: '1', name: 'Bia', avatar: 5, isAdmin: false };
 
 beforeEach(() => {
   vi.resetAllMocks();
-  sessionStorage.clear();
+  localStorage.clear();
   vi.mocked(api.getMe).mockResolvedValue(null);
   vi.mocked(api.checkKey).mockResolvedValue(true);
   vi.mocked(api.register).mockResolvedValue({ returnLink: LINK });
@@ -55,15 +55,36 @@ describe('página inicial', () => {
     vi.mocked(api.checkKey).mockResolvedValue(false);
     open('/#k=errada');
     expect(await screen.findByText(/Abra o link do convite/)).toBeTruthy();
-    expect(sessionStorage.getItem('convite-chave')).toBeNull();
+    expect(localStorage.getItem('convite-chave')).toBeNull();
   });
 
   test('chave certa abre o convite e fica guardada até o cadastro', async () => {
     const user = open('/#k=certa');
     await user.click(await screen.findByRole('link', { name: 'Abrir meu convite' }));
     expect(api.checkKey).toHaveBeenCalledWith('certa');
-    expect(sessionStorage.getItem('convite-chave')).toBe('certa');
+    expect(localStorage.getItem('convite-chave')).toBe('certa');
     expect(await screen.findByLabelText('Seu nome')).toBeTruthy();
+  });
+
+  test('a chave continua no endereço, para valer ao abrir em outro navegador', async () => {
+    open('/#k=certa');
+    const link = await screen.findByRole('link', { name: 'Abrir meu convite' });
+    expect(link.getAttribute('href')).toBe('/entrar#k=certa');
+  });
+
+  test('o endereço do cadastro com a chave funciona em um navegador sem nada guardado', async () => {
+    open('/entrar#k=certa');
+    expect(await screen.findByLabelText('Seu nome')).toBeTruthy();
+    expect(api.checkKey).toHaveBeenCalledWith('certa');
+  });
+
+  test('quem já abriu o link pode voltar pelo endereço sem a chave', async () => {
+    open('/#k=certa');
+    await screen.findByRole('link', { name: 'Abrir meu convite' });
+    cleanup();
+    sessionStorage.clear(); // aba fechada
+    open('/');
+    expect(await screen.findByRole('link', { name: 'Abrir meu convite' })).toBeTruthy();
   });
 
   test('quem já tem sessão vai direto para o convite', async () => {
@@ -82,7 +103,7 @@ describe('página inicial', () => {
 });
 
 describe('identificação', () => {
-  beforeEach(() => sessionStorage.setItem('convite-chave', 'certa'));
+  beforeEach(() => localStorage.setItem('convite-chave', 'certa'));
 
   test('mostra os 12 avatares na ordem combinada, sem o da aniversariante', async () => {
     open('/entrar');
@@ -131,7 +152,7 @@ describe('identificação', () => {
     await user.click(submit());
     expect(await screen.findByText(LINK)).toBeTruthy();
     expect(api.register).toHaveBeenCalledWith('certa', 'Bia', 'bia@exemplo.com', 5);
-    expect(sessionStorage.getItem('convite-chave')).toBeNull();
+    expect(localStorage.getItem('convite-chave')).toBeNull();
 
     const zap = screen.getByRole('link', { name: 'Salvar no meu WhatsApp' }).getAttribute('href')!;
     expect(zap.startsWith('https://wa.me/?text=')).toBe(true);
@@ -147,7 +168,7 @@ describe('identificação', () => {
   });
 
   test('sem chave guardada, /entrar pede o link', async () => {
-    sessionStorage.clear();
+    localStorage.clear();
     open('/entrar');
     expect(await screen.findByText(/Abra o link do convite/)).toBeTruthy();
   });

@@ -19,16 +19,12 @@ export function useEntry(stayWhenInside = false) {
 
   useEffect(() => {
     const fromLink = fromHash(hash, 'k');
-    // guarda a chave e a tira da barra de endereço; o efeito roda de novo já sem ela
-    if (fromLink) {
-      saveKey(fromLink);
-      navigate({ hash: '' }, { replace: true });
-      return;
-    }
+    // a chave continua no endereço até o cadastro: abrir em outro navegador ainda funciona
+    if (fromLink) saveKey(fromLink);
     let active = true;
     (async (): Promise<Entry> => {
       if (await getMe()) return { status: 'dentro' };
-      const key = readKey();
+      const key = fromLink ?? readKey();
       if (key && (await checkKey(key))) return { status: 'liberado', key };
       clearKey();
       return { status: 'sem-link' };
