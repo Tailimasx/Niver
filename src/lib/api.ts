@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { PreparedImage } from './image';
 import { getSupabase } from './supabase';
 
 export type Guest = { id: string; name: string; avatar: number; isAdmin: boolean };
@@ -108,5 +109,49 @@ export function getMyRsvp(): Promise<Choice | null> {
 export function setRsvp(choice: Choice): Promise<void> {
   return call(async (db) => {
     await unwrap(db.rpc('set_rsvp', { p_choice: choice }));
+  });
+}
+
+export type Category = 'antes' | 'evento';
+
+const SEND_FAILED = 'Não consegui enviar a foto. Confira sua internet e tente de novo: a foto e a legenda continuam aqui.';
+const bucket = (db: SupabaseClient) => db.storage.from('photos');
+
+export function uploadPhoto(input: PreparedImage & { caption: string; category: Category }): Promise<void> {
+  return call(async (db) => {
+    const guest = await unwrap<string>(db.rpc('current_guest_id'));
+    const id = crypto.randomUUID();
+    const files: [string, Blob][] = [
+      [`${guest}/${id}.${input.ext}`, input.full],
+      [`${guest}/${id}_thumb.${input.ext}`, input.thumb],
+    ];
+    const sent: string[] = [];
+    let registering = false;
+    try {
+      for (const [path, blob] of files) {
+        await unwrap(bucket(db).upload(path, blob, { contentType: blob.type || `image/${input.ext === 'jpg' ? 'jpeg' : 'webp'}`, cacheControl: '31536000' }));
+        sent.push(path);
+      }
+      registering = true;
+      await unwrap(db.rpc('create_photo', {
+        p_id: id, p_ext: input.ext, p_caption: input.caption, p_category: input.category, p_width: input.width, p_height: input.height,
+      }));
+    } catch (error) {
+      // a resposta pode ter se perdido depois de gravar: só apaga os arquivos se o registro comprovadamente saiu
+      const safe = !registering || !(await db.from('photos').delete().eq('id', id)).error;
+      if (safe && sent.length) await bucket(db).remove(sent);
+      const known = toApiError(error);
+      throw known.message === OFFLINE ? new ApiError(SEND_FAILED) : known;
+    }
+  });
+}
+
+export function deletePhoto(id: string): Promise<void> {
+  return call(async (db) => {
+    const { path, thumb_path } = await unwrap<{ path: string; thumb_path: string }>(
+      db.from('photos').select('path, thumb_path').eq('id', id).single());
+    // o registro sai primeiro: sobrar um arquivo solto é melhor que uma foto quebrada na galeria
+    await unwrap(db.from('photos').delete().eq('id', id));
+    await unwrap(bucket(db).remove([path, thumb_path]));
   });
 }

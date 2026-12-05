@@ -7,6 +7,7 @@ import Invite from './pages/Invite';
 import Return from './pages/Return';
 import Rules from './pages/Rules';
 import Soon from './pages/Soon';
+import Upload from './pages/Upload';
 
 export default function App() {
   return (
@@ -18,7 +19,7 @@ export default function App() {
         <Route path="/convite" element={<Invite />} />
         <Route path="/regras" element={<Rules />} />
         <Route path="/fotos" element={<Soon />} />
-        <Route path="/enviar" element={<Soon />} />
+        <Route path="/enviar" element={<Upload />} />
       </Route>
       <Route path="/admin" element={<Admin />} />
       <Route path="*" element={<Navigate to="/" replace />} />
