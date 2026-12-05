@@ -9,6 +9,7 @@
   --raio: 24px;
   --toque: 44px;
   --grao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grao-escuro: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .25 0 0 0 0 .2 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 *,
@@ -37,3 +38,60 @@ button { min-height: var(--toque); border: 0; border-radius: 999px; font-size: 1
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Telas: fundo colorido sempre com grão */
+.tela {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 1.5rem 1.35rem calc(1.5rem + env(safe-area-inset-bottom));
+}
+.tela h1 { font-size: 2.2rem; margin: 0.5rem 0 1rem; text-wrap: balance; }
+.centro { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; text-align: center; }
+.centro h1, .centro p { margin: 0; }
+
+/* a cor do fundo vai no body para cobrir a janela inteira no computador */
+body:has(.tela.verde) { background-color: var(--verde); }
+body:has(.tela.clara) { background-color: var(--creme); background-image: var(--grao-escuro); color: var(--tinta); }
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 360px;
+  min-height: 52px;
+  padding: 0.7rem 1.5rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--creme);
+  color: var(--cereja);
+  font-family: Chewy, cursive;
+  font-size: 1.35rem;
+  text-align: center;
+  text-decoration: none;
+}
+.botao.verde { background: var(--verde); color: var(--creme); }
+.botao.cereja { background: var(--cereja); color: var(--creme); }
+.botao.contorno { background: transparent; color: inherit; border-color: currentColor; }
+.botao:disabled { opacity: 0.6; cursor: default; }
+
+form { display: grid; gap: 1rem; justify-items: stretch; }
+form .botao { justify-self: center; }
+.campo { display: grid; gap: 0.35rem; font-weight: 800; }
+.campo small { font-weight: 500; }
+.campo input {
+  width: 100%;
+  min-height: var(--toque);
+  padding: 0.65rem 1rem;
+  border: 1.5px solid #e8d6c6;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--tinta);
+  font: 500 1rem Nunito, sans-serif;
+}
+.erro { margin: 0; padding: 0.7rem 1rem; border-radius: 16px; background: var(--mostarda); color: var(--tinta); font-weight: 800; }
+.miudo { margin: 0; font-size: 0.8rem; opacity: 0.85; }
+
+:focus-visible { outline: 3px solid var(--mostarda); outline-offset: 3px; }

@@ -1,0 +1,11 @@
+.avatar { width: 150px; height: 150px; border-radius: 50%; box-shadow: 0 0 0 6px var(--mostarda); }
+.link {
+  width: 100%;
+  background: #fff;
+  border: 1.5px solid #e8d6c6;
+  border-radius: 16px;
+  padding: 0.7rem 1rem;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+  user-select: all;
+}

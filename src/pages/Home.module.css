@@ -1,0 +1,32 @@
+.home { display: flex; flex-direction: column; justify-content: center; gap: 1rem; text-align: center; }
+.home .titulo h1 { font-size: clamp(2.5rem, 12vw, 3.4rem); margin: 0.25rem 0 0; text-wrap: balance; }
+.chamada { margin: 0; color: var(--mostarda); font-family: Chewy, cursive; font-size: 1.15rem; }
+.foto {
+  display: block;
+  width: 100%;
+  max-height: 48dvh;
+  height: auto;
+  object-fit: cover;
+  background: #fff;
+  border: 6px solid var(--creme);
+  border-radius: 36px;
+}
+.acao { display: grid; gap: 0.25rem; }
+
+/* no computador: texto ao lado e imagem sem passar do tamanho original */
+@media (min-width: 900px) {
+  /* repetido para vencer a largura de celular da classe .tela */
+  .home.home {
+    max-width: 1140px;
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 520px);
+    align-content: center;
+    align-items: center;
+    column-gap: 4rem;
+    text-align: left;
+  }
+  .titulo { align-self: end; }
+  .home .titulo h1 { font-size: 4.2rem; }
+  .foto { grid-column: 2; grid-row: 1 / span 2; max-height: none; }
+  .acao { align-self: start; justify-items: start; }
+}
