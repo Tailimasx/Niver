@@ -1,0 +1,39 @@
+:root {
+  --cereja: #6e0f24;
+  --verde: #1f4d36;
+  --creme: #fff3e4;
+  --musgo: #8a9a5b;
+  --mostarda: #e8a93b;
+  --rosa: #e58a9b;
+  --tinta: #2a1418;
+  --raio: 24px;
+  --toque: 44px;
+  --grao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--cereja) var(--grao);
+  color: var(--creme);
+  font-family: Nunito, sans-serif;
+  line-height: 1.5;
+}
+
+h1, h2, h3, button, .titulo {
+  font-family: Chewy, cursive;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+img { max-width: 100%; border-radius: var(--raio); }
+
+button { min-height: var(--toque); border: 0; border-radius: 999px; font-size: 1.25rem; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
